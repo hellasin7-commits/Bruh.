@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bruh?</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#171619;color:#f5eee8;font-family:Arial,sans-serif;padding:22px}
+h1{font-size:34px;margin-bottom:4px}
+p{color:#aaa}
+h2{margin-top:30px}
+.card{background:#29262b;padding:18px;border-radius:16px;margin:14px 0}
+button{background:#c49a78;color:#211b19;border:0;border-radius:9px;padding:11px 15px;font-weight:bold}
+input,textarea{background:#39343b;color:white;border:1px solid #625765;border-radius:9px;padding:12px;width:100%;margin:7px 0}
+.task{display:flex;align-items:center;gap:10px;margin:12px 0}
+.task input{width:auto}
+.done{text-decoration:line-through;color:#888}
+</style>
+</head>
+<body>
+<h1>Bruh?</h1>
+<p>Your SSLC study corner.</p>
+
+<div class="card">
+<h2>Your progress</h2>
+<h1 id="progress">0%</h1>
+<p id="count">0 tasks completed</p>
+</div>
+
+<div class="card">
+<h2>Today's tasks</h2>
+<input id="newtask" placeholder="Add a study task">
+<button onclick="addTask()">Add task</button>
+<div id="tasks"></div>
+</div>
+
+<div class="card">
+<h2>Focus timer</h2>
+<h1 id="clock">25:00</h1>
+<button onclick="startTimer()">Start / Pause</button>
+<button onclick="resetTimer()">Reset</button>
+</div>
+
+<div class="card">
+<h2>Quick notes</h2>
+<textarea id="notes" rows="5" placeholder="Write your notes here..."></textarea>
+</div>
+
+<script>
+let tasks=JSON.parse(localStorage.tasks||"[]");
+let seconds=1500, timer=null;
+const $=id=>document.getElementById(id);
+
+function render(){
+$("tasks").innerHTML="";
+tasks.forEach((t,i)=>{
+let d=document.createElement("div");
+d.className="task";
+let c=document.createElement("input");
+c.type="checkbox";c.checked=t.done;
+c.onchange=()=>{tasks[i].done=c.checked;save()};
+let s=document.createElement("span");
+s.textContent=t.name;
+if(t.done)s.className="done";
+let b=document.createElement("button");
+b.textContent="×";
+b.onclick=()=>{tasks.splice(i,1);save()};
+d.append(c,s,b);$("tasks").append(d);
+});
+let n=tasks.filter(t=>t.done).length;
+$("count").textContent=n+" of "+tasks.length+" tasks completed";
+$("progress").textContent=(tasks.length?Math.round(n/tasks.length*100):0)+"%";
+}
+function save(){localStorage.tasks=JSON.stringify(tasks);render()}
+function addTask(){
+let v=$("newtask").value.trim();
+if(!v)return;
+tasks.push({name:v,done:false});
+$("newtask").value="";save();
+}
+function display(){
+$("clock").textContent=
+String(Math.floor(seconds/60)).padStart(2,"0")+":"+
+String(seconds%60).padStart(2,"0");
+}
+function startTimer(){
+if(timer){clearInterval(timer);timer=null;return}
+timer=setInterval(()=>{
+seconds--;display();
+if(seconds<=0){clearInterval(timer);timer=null;alert("Focus session complete!");seconds=1500;display()}
+},1000);
+}
+function resetTimer(){
+clearInterval(timer);timer=null;seconds=1500;display();
+}
+$("notes").value=localStorage.notes||"";
+$("notes").oninput=()=>localStorage.notes=$("notes").value;
+render();display();
+</script>
+</body>
+</html>
